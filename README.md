@@ -1,5 +1,8 @@
 # JobTrail — Job Application & Interview Pipeline Tracker
 
+**Live Demo:** https://jobtrail-mern.vercel.app  
+**GitHub Repository:** https://github.com/whitereaper02/jobtrail-mern
+
 JobTrail is a full-stack **MERN (MongoDB, Express.js, React.js, Node.js)** application designed to solve a practical, everyday problem: job seekers losing track of active applications, follow-up deadlines, interview stages, and preparation notes across scattered spreadsheets.
 
 JobTrail provides a structured application pipeline with both **Grid** and **Kanban Board** views, real-time search and multi-facet filtering, an aggregated analytics summary, and a per-application **Activity Timeline** stored in MongoDB.
