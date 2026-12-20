@@ -109,7 +109,7 @@ flowchart LR
 ### 1. Clone and Install Dependencies
 
 ```bash
-git clone <your-public-repo-url>
+git clone https://github.com/whitereaper02/jobtrail-mern.git
 cd jobtrail-mern
 npm run install:all
 ```
@@ -123,7 +123,11 @@ PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/jobtrail
 CLIENT_ORIGIN=http://localhost:5173
 NODE_ENV=development
+# Optional: set to true to run locally with an auto-seeded in-memory MongoDB instance
+USE_IN_MEMORY_DB=false
 ```
+
+*(On Windows systems where Application Control blocks Rollup's native binary, `client/package.json` uses the official `@rollup/wasm-node` package so Vite runs without native `.node` addons.)*
 
 Optional: create `client/.env` from `client/.env.example` if your API runs on a non-default URL (Vite automatically proxies `/api` to `http://localhost:5000` in development).
 
@@ -179,7 +183,11 @@ Open `http://localhost:5173` in your browser.
 
 ## Screenshots / Demonstration
 
-> **[ACTION REQUIRED BEFORE SUBMISSION]:** Start the backend and frontend locally, seed sample data (`npm run seed --prefix server`), and add screenshots (Grid view, Kanban Board view, Add/Edit modal validation, and Detail Drawer timeline) or a short demo video/GIF link here.
+### Hero Showcase, Spotlight Widget & KPI Summary
+![JobTrail Hero Dashboard](screenshots/hero-dashboard.png)
+
+### Filter Toolbar & Application Pipeline Grid
+![JobTrail Applications Grid](screenshots/applications-grid.png)
 
 ---
 
