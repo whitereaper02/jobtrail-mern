@@ -196,26 +196,26 @@ Open `http://localhost:5173` in your browser.
 
 ## AI Development Experience (Code0 VS Code Extension)
 
-> **[ACTION REQUIRED BEFORE SUBMISSION]:** Install and use the [Code0 VS Code Extension (`frigga.code0`)](https://marketplace.visualstudio.com/items?itemName=frigga.code0) inside VS Code while reviewing, extending, debugging, or testing this repository, then replace the template entries below with the 3–5 specific activities you performed.
+I used the [Code0 (CodeZero) VS Code Extension (`frigga.code0`)](https://marketplace.visualstudio.com/items?itemName=frigga.code0) inside VS Code (connected via OpenRouter) to audit the full-stack architecture, backend validation/aggregation logic, React accessibility and UX, automated test coverage, and serverless deployment configuration. Code0 ran in review/ask-first mode—I declined an unsolicited extra file creation (`ARCHITECTURE_SUMMARY.md`) and independently verified every finding against the actual source files.
 
-### Documented Code0 Activities (Template)
+### Documented Code0 Activities
 
-1. **Activity 1 — Application Understanding & Architecture Review**
-   - *How Code0 helped:* `<Describe how you used Code0 to inspect routes, services, or React state flow>`
-   - *What I independently verified:* `<Describe what files/endpoints/behavior you checked manually>`
-   - *Final outcome:* `<Resulting insight or improvement>`
+1. **Activity 1 — Full-Stack Architecture & CRUD Request Flow Tracing**
+   - *How Code0 helped:* Explored the repository layout across `client/` and `server/` and traced the end-to-end flow for creating (`POST /api/applications`), updating (`PUT /api/applications/:id`), and transitioning (`PATCH /api/applications/:id/status`) applications from `client/src/api/applicationsApi.js` through Express routes, controllers, services, and Mongoose models to MongoDB.
+   - *What I independently verified:* Declined CodeZero's draft write to `ARCHITECTURE_SUMMARY.md` to keep the repo uncluttered, and checked two minor inaccuracies in its summary against the source code: `applicationsApi.js` exists only under `client/src/api/` (not `server/src/api/`), and `status` enum validation lives in `server/src/models/Application.js` and `server/src/services/applicationService.js` rather than the controller.
+   - *Final outcome:* Confirmed the layered architecture (Router → Controller → Service → Model) and embedded `timeline` audit trail design match the implementation and README diagram.
 
-2. **Activity 2 — Component or Feature Enhancement**
-   - *How Code0 helped:* `<Describe a React component or feature you built/modified with Code0>`
-   - *What I independently verified:* `<Describe UI testing, edge cases, or prop/state checks you ran>`
-   - *Final outcome:* `<Final working feature>`
+2. **Activity 2 — Backend Validation, Overdue Filtering & Stats Aggregation Audit**
+   - *How Code0 helped:* Reviewed `server/src/utils/validators.js` and `server/src/services/applicationService.js` for edge cases in salary range validation, overdue follow-up filtering, and the `$facet` pipeline behind `GET /api/applications/stats`.
+   - *What I independently verified:* Cross-checked the exact logic in `validators.js` (lines 41–75) and `applicationService.js`. Confirmed `Number(true)` / `Number(false)` coerce to `1` / `0` instead of being rejected, `salaryMin`/`salaryMax` have no upper bound, `query.overdue === 'true'` is case-sensitive, and unknown enum values would be counted in `total` while omitted from `byStatus`/`byWorkMode`. Also confirmed empty-collection handling, division-by-zero protection on `interviewRate`, and null/closed-stage exclusions for overdue follow-ups work correctly.
+   - *Final outcome:* Captured concrete hardening items (strict boolean rejection, optional max salary cap, case-insensitive `overdue` parsing, and an `"other"` bucket for legacy enum values) for future iterations.
 
-3. **Activity 3 — API / Database Integration & Validation**
-   - *How Code0 helped:* `<Describe how Code0 assisted with Mongoose schema, aggregation, or validation>`
-   - *What I independently verified:* `<Describe API payloads, status codes, and DB state you verified>`
-   - *Final outcome:* `<Final working endpoint/query>`
+3. **Activity 3 — React Accessibility & UX Review**
+   - *How Code0 helped:* Inspected `client/src/components/ApplicationFormModal.jsx` and `client/src/components/HeroShowcase.jsx` and produced prioritized accessibility and UX recommendations.
+   - *What I independently verified:* Reviewed both components and confirmed the existing baselines (`htmlFor`/`id` label associations, `noValidate` with custom inline validation, `role="button"` + keyboard `Enter`/`Space` handling on spotlight cards, and `formatMonthDay` null fallback) alongside real gaps (no `aria-pressed` on nav-pill filter toggles, no `role="alert"` on inline error spans, no `inputMode="numeric"` or `autocomplete` attributes, and no autofocus/focus-trap on modal open).
+   - *Final outcome:* Prioritized low-effort accessibility improvements (`aria-pressed`, `role="alert"`, `inputMode`, `autocomplete`, and initial modal focus) separate from larger enhancements like URL-synced filters and focus trapping.
 
-4. **Activity 4 — Debugging, Refactoring, or Testing**
-   - *How Code0 helped:* `<Describe a bug fix, refactor, or test case written with Code0>`
-   - *What I independently verified:* `<Describe test commands run and outputs observed>`
-   - *Final outcome:* `<Verified passing checks>`
+4. **Activity 4 — Test Coverage Gap Analysis & Serverless Deployment Review**
+   - *How Code0 helped:* Audited `server/tests/applications.test.js`, `server/src/vercel.js`, and `server/src/routes/healthRoutes.js` to identify untested API workflows and serverless MongoDB connection edge cases.
+   - *What I independently verified:* Confirmed genuine test gaps in `applications.test.js` (`PUT /api/applications/:id`, `GET /api/applications/:id`, `POST /api/applications/:id/timeline` validation errors, `DELETE` on a nonexistent ID, empty-collection stats, and pagination clamping). Also corrected two nuances against the real files: `ensureDatabaseConnection()` in `server/src/config/db.js` already checks `mongoose.connection.readyState === 1` before reusing a connection, and `server/src/routes/healthRoutes.js` explicitly calls `ensureDatabaseConnection()` when running on Vercel with `MONGODB_URI` configured.
+   - *Final outcome:* Validated that the live Vercel deployment (`https://jobtrail-mern.vercel.app/api/health`) reports `database: "connected"` while logging clear next steps (adding `PUT`/edge-case tests, retry/backoff with distinct error codes, and explicit `maxPoolSize`) for production hardening.
