@@ -10,7 +10,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 /**
  * Creates and configures the Express application instance without binding a port.
  */
-export function createApp({ clientOrigin = '*' } = {}) {
+export function createApp({ clientOrigin = '*', dbMiddleware = null } = {}) {
   const app = express();
 
   app.use(helmet());
@@ -26,7 +26,12 @@ export function createApp({ clientOrigin = '*' } = {}) {
   }
 
   app.use('/api/health', healthRoutes);
-  app.use('/api/applications', applicationRoutes);
+
+  if (dbMiddleware) {
+    app.use('/api/applications', dbMiddleware, applicationRoutes);
+  } else {
+    app.use('/api/applications', applicationRoutes);
+  }
 
   app.use(notFound);
   app.use(errorHandler);
