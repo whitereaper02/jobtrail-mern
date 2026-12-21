@@ -15,27 +15,36 @@ import { ApplicationBoard } from './components/ApplicationBoard';
 import { ApplicationFormModal } from './components/ApplicationFormModal';
 import { ApplicationDetailDrawer } from './components/ApplicationDetailDrawer';
 
+const DEFAULT_FILTERS = {
+  q: '',
+  status: 'All',
+  priority: 'All',
+  workMode: 'All',
+  sort: 'newest',
+  overdue: false,
+};
+
 export default function App() {
   const [applications, setApplications] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [error, setError] = useState('');
   const [viewMode, setViewMode] = useState('grid');
-
-  const [filters, setFilters] = useState({
-    q: '',
-    status: 'All',
-    priority: 'All',
-    workMode: 'All',
-    sort: 'newest',
-    overdue: false,
-  });
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [toast, setToast] = useState(null);
+
+  const hasActiveFilters =
+    filters.q.trim() !== '' ||
+    filters.status !== 'All' ||
+    filters.priority !== 'All' ||
+    filters.workMode !== 'All' ||
+    filters.overdue;
 
   const showToast = useCallback((message, isError = false) => {
     setToast({ message, isError });
@@ -68,6 +77,7 @@ export default function App() {
       );
     } finally {
       setLoading(false);
+      setHasLoadedOnce(true);
     }
   }, [filters]);
 
@@ -80,6 +90,10 @@ export default function App() {
 
   const handleFilterChange = (name, value) => {
     setFilters((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleClearFilters = () => {
+    setFilters(DEFAULT_FILTERS);
   };
 
   const handleOpenCreate = () => {
@@ -158,6 +172,7 @@ export default function App() {
           filters={filters}
           viewMode={viewMode}
           loading={loading}
+          hasLoadedOnce={hasLoadedOnce}
           onRefresh={loadData}
           onOpenCreate={handleOpenCreate}
           onViewModeChange={setViewMode}
@@ -179,24 +194,28 @@ export default function App() {
         />
 
         {error && (
-          <div className="alert-error" role="alert">
-            <strong>Connection issue:</strong> {error}
+          <div className="alert-error alert-with-action" role="alert">
+            <span>
+              <strong>Connection issue:</strong> {error}
+            </span>
+            <button type="button" className="btn btn-sm" onClick={loadData}>
+              Retry
+            </button>
           </div>
         )}
 
-        {loading && applications.length === 0 ? (
-          <div className="empty-state">Loading applications...</div>
-        ) : (
-          <ApplicationBoard
-            applications={applications}
-            viewMode={viewMode}
-            onSelect={setSelectedItem}
-            onEdit={handleOpenEdit}
-            onDelete={handleDelete}
-            onStatusChange={handleStatusChange}
-            onCreateNew={handleOpenCreate}
-          />
-        )}
+        <ApplicationBoard
+          applications={applications}
+          viewMode={viewMode}
+          loading={loading}
+          hasActiveFilters={hasActiveFilters}
+          onClearFilters={handleClearFilters}
+          onSelect={setSelectedItem}
+          onEdit={handleOpenEdit}
+          onDelete={handleDelete}
+          onStatusChange={handleStatusChange}
+          onCreateNew={handleOpenCreate}
+        />
 
         <ApplicationFormModal
           isOpen={modalOpen}

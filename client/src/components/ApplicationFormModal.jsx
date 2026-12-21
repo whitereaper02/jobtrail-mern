@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import {
   APPLICATION_PRIORITIES,
@@ -38,6 +38,7 @@ export function ApplicationFormModal({
   const [form, setForm] = useState(INITIAL_FORM);
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
+  const companyInputRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -66,7 +67,22 @@ export function ApplicationFormModal({
         appliedDate: new Date().toISOString().slice(0, 10),
       });
     }
-  }, [isOpen, initialData]);
+
+    const focusTimer = window.setTimeout(() => {
+      companyInputRef.current?.focus();
+    }, 0);
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, initialData, onClose]);
 
   if (!isOpen) return null;
 
@@ -144,43 +160,73 @@ export function ApplicationFormModal({
   };
 
   return (
-    <div className="backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div
+      className="backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="modal">
         <div className="modal-header">
           <h2 id="modal-title">
             {initialData ? 'Edit Job Application' : 'Add Job Application'}
           </h2>
-          <button type="button" className="btn btn-sm" onClick={onClose} aria-label="Close modal">
-            <X size={16} />
+          <button
+            type="button"
+            className="btn btn-sm btn-icon"
+            onClick={onClose}
+            aria-label="Close modal"
+          >
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
-        {submitError && <div className="alert-error">{submitError}</div>}
+        {submitError && (
+          <div className="alert-error" role="alert">
+            {submitError}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-grid">
             <div className="form-field">
               <label htmlFor="company">Company *</label>
               <input
+                ref={companyInputRef}
                 id="company"
+                autoComplete="organization"
                 className="input"
+                aria-invalid={Boolean(fieldErrors.company)}
                 value={form.company}
                 onChange={(e) => updateField('company', e.target.value)}
                 placeholder="e.g. Stripe"
               />
-              {fieldErrors.company && <span className="field-error">{fieldErrors.company}</span>}
+              {fieldErrors.company && (
+                <span className="field-error" role="alert">
+                  {fieldErrors.company}
+                </span>
+              )}
             </div>
 
             <div className="form-field">
               <label htmlFor="role">Role *</label>
               <input
                 id="role"
+                autoComplete="organization-title"
                 className="input"
+                aria-invalid={Boolean(fieldErrors.role)}
                 value={form.role}
                 onChange={(e) => updateField('role', e.target.value)}
                 placeholder="e.g. Full-Stack Engineer"
               />
-              {fieldErrors.role && <span className="field-error">{fieldErrors.role}</span>}
+              {fieldErrors.role && (
+                <span className="field-error" role="alert">
+                  {fieldErrors.role}
+                </span>
+              )}
             </div>
 
             <div className="form-field">
@@ -251,6 +297,7 @@ export function ApplicationFormModal({
               <label htmlFor="location">Location</label>
               <input
                 id="location"
+                autoComplete="address-level2"
                 className="input"
                 value={form.location}
                 onChange={(e) => updateField('location', e.target.value)}
@@ -263,12 +310,18 @@ export function ApplicationFormModal({
               <input
                 id="jobUrl"
                 type="url"
+                autoComplete="url"
                 className="input"
+                aria-invalid={Boolean(fieldErrors.jobUrl)}
                 value={form.jobUrl}
                 onChange={(e) => updateField('jobUrl', e.target.value)}
-                placeholder="https://..."
+                placeholder="https://…"
               />
-              {fieldErrors.jobUrl && <span className="field-error">{fieldErrors.jobUrl}</span>}
+              {fieldErrors.jobUrl && (
+                <span className="field-error" role="alert">
+                  {fieldErrors.jobUrl}
+                </span>
+              )}
             </div>
 
             <div className="form-field">
@@ -276,13 +329,19 @@ export function ApplicationFormModal({
               <input
                 id="salaryMin"
                 type="number"
+                inputMode="numeric"
                 min="0"
                 className="input"
+                aria-invalid={Boolean(fieldErrors.salaryMin)}
                 value={form.salaryMin}
                 onChange={(e) => updateField('salaryMin', e.target.value)}
                 placeholder="e.g. 24"
               />
-              {fieldErrors.salaryMin && <span className="field-error">{fieldErrors.salaryMin}</span>}
+              {fieldErrors.salaryMin && (
+                <span className="field-error" role="alert">
+                  {fieldErrors.salaryMin}
+                </span>
+              )}
             </div>
 
             <div className="form-field">
@@ -290,13 +349,19 @@ export function ApplicationFormModal({
               <input
                 id="salaryMax"
                 type="number"
+                inputMode="numeric"
                 min="0"
                 className="input"
+                aria-invalid={Boolean(fieldErrors.salaryMax)}
                 value={form.salaryMax}
                 onChange={(e) => updateField('salaryMax', e.target.value)}
                 placeholder="e.g. 34"
               />
-              {fieldErrors.salaryMax && <span className="field-error">{fieldErrors.salaryMax}</span>}
+              {fieldErrors.salaryMax && (
+                <span className="field-error" role="alert">
+                  {fieldErrors.salaryMax}
+                </span>
+              )}
             </div>
 
             <div className="form-field">
@@ -329,7 +394,7 @@ export function ApplicationFormModal({
                 className="textarea"
                 value={form.notes}
                 onChange={(e) => updateField('notes', e.target.value)}
-                placeholder="Interview prep topics, recruiter name, key skills..."
+                placeholder="Interview prep topics, recruiter name, key skills…"
               />
             </div>
           </div>
@@ -340,7 +405,7 @@ export function ApplicationFormModal({
             </button>
             <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
               {isSubmitting
-                ? 'Saving...'
+                ? 'Saving…'
                 : initialData
                 ? 'Save Changes'
                 : 'Create Application'}

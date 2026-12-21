@@ -20,7 +20,7 @@ export function StatsOverview({ stats, activeStatus, onSelectStatus }) {
       <div className="kpi-strip">
         <div className="kpi-item kpi-item-accent">
           <div className="kpi-icon-line">
-            <Briefcase size={15} />
+            <Briefcase size={15} aria-hidden="true" />
             <span>Total Tracked</span>
           </div>
           <div className="kpi-value">{safeStats.total}</div>
@@ -29,7 +29,7 @@ export function StatsOverview({ stats, activeStatus, onSelectStatus }) {
 
         <div className="kpi-item">
           <div className="kpi-icon-line">
-            <Sparkles size={15} />
+            <Sparkles size={15} aria-hidden="true" />
             <span>Interviews</span>
           </div>
           <div className="kpi-value">{safeStats.interviewCount}</div>
@@ -38,7 +38,7 @@ export function StatsOverview({ stats, activeStatus, onSelectStatus }) {
 
         <div className="kpi-item">
           <div className="kpi-icon-line">
-            <CheckCircle2 size={15} />
+            <CheckCircle2 size={15} aria-hidden="true" />
             <span>Offers</span>
           </div>
           <div className="kpi-value">{safeStats.offerCount}</div>
@@ -47,7 +47,7 @@ export function StatsOverview({ stats, activeStatus, onSelectStatus }) {
 
         <div className="kpi-item">
           <div className="kpi-icon-line">
-            <TrendingUp size={15} />
+            <TrendingUp size={15} aria-hidden="true" />
             <span>Conversion</span>
           </div>
           <div className="kpi-value">{safeStats.interviewRate}%</div>
@@ -56,7 +56,7 @@ export function StatsOverview({ stats, activeStatus, onSelectStatus }) {
 
         <div className="kpi-item">
           <div className="kpi-icon-line">
-            <Clock size={15} />
+            <Clock size={15} aria-hidden="true" />
             <span>Overdue</span>
           </div>
           <div className="kpi-value">{safeStats.overdueFollowUps}</div>
@@ -67,6 +67,8 @@ export function StatsOverview({ stats, activeStatus, onSelectStatus }) {
       <div className="stage-strip" role="tablist" aria-label="Filter by stage">
         <button
           type="button"
+          role="tab"
+          aria-selected={activeStatus === 'All'}
           className={`stage-pill ${activeStatus === 'All' ? 'active' : ''}`}
           onClick={() => onSelectStatus('All')}
         >
@@ -75,11 +77,14 @@ export function StatsOverview({ stats, activeStatus, onSelectStatus }) {
         {APPLICATION_STATUSES.map((status) => {
           const colors = STATUS_COLORS[status];
           const count = safeStats.byStatus?.[status] || 0;
+          const selected = activeStatus === status;
           return (
             <button
               key={status}
               type="button"
-              className={`stage-pill ${activeStatus === status ? 'active' : ''}`}
+              role="tab"
+              aria-selected={selected}
+              className={`stage-pill ${selected ? 'active' : ''}`}
               style={{
                 backgroundColor: colors.bg,
                 color: colors.text,

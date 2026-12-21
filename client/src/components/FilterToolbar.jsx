@@ -10,12 +10,12 @@ export function FilterToolbar({ filters, onFilterChange, viewMode, onViewModeCha
   return (
     <div className="toolbar">
       <div className="search-box">
-        <Search size={16} />
+        <Search size={16} aria-hidden="true" />
         <input
           type="search"
           className="input"
           aria-label="Search applications"
-          placeholder="Search company, role, or location..."
+          placeholder="Search company, role, or location…"
           value={filters.q}
           onChange={(e) => onFilterChange('q', e.target.value)}
         />
@@ -88,17 +88,21 @@ export function FilterToolbar({ filters, onFilterChange, viewMode, onViewModeCha
       <div className="view-toggle" role="group" aria-label="View mode">
         <button
           type="button"
+          aria-pressed={viewMode === 'grid'}
           className={viewMode === 'grid' ? 'active' : ''}
           onClick={() => onViewModeChange('grid')}
         >
-          <LayoutGrid size={14} /> Grid
+          <LayoutGrid size={14} aria-hidden="true" />
+          <span>Grid</span>
         </button>
         <button
           type="button"
+          aria-pressed={viewMode === 'board'}
           className={viewMode === 'board' ? 'active' : ''}
           onClick={() => onViewModeChange('board')}
         >
-          <Columns3 size={14} /> Board
+          <Columns3 size={14} aria-hidden="true" />
+          <span>Board</span>
         </button>
       </div>
     </div>

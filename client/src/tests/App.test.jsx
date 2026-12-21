@@ -95,7 +95,7 @@ describe('JobTrail App', () => {
     expect(screen.getByText('Maximum salary must be >= minimum salary.')).toBeInTheDocument();
   });
 
-  it('opens the application detail drawer when clicking a role title', async () => {
+  it('opens the application detail drawer when clicking a role title and closes on Escape', async () => {
     render(<App />);
 
     const roleButton = await screen.findByRole('button', { name: 'Full-Stack Engineer' });
@@ -103,5 +103,32 @@ describe('JobTrail App', () => {
 
     expect(await screen.findByText('Activity Timeline')).toBeInTheDocument();
     expect(screen.getByText("Application created in 'Interview' stage.")).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => {
+      expect(screen.queryByText('Activity Timeline')).not.toBeInTheDocument();
+    });
+  });
+
+  it('closes the Add Application modal on Escape and exposes toggle aria-pressed states', async () => {
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Stripe').length).toBeGreaterThan(0);
+    });
+
+    const boardButtons = screen.getAllByRole('button', { name: 'Board' });
+    expect(boardButtons.length).toBeGreaterThanOrEqual(2);
+    boardButtons.forEach((button) => {
+      expect(button).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /add application/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 });

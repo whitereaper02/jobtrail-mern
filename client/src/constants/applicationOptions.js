@@ -33,13 +33,13 @@ export const STATUS_COLORS = {
   Saved: { bg: 'rgba(244, 237, 224, 0.12)', text: '#F4EDE0', border: 'rgba(244, 237, 224, 0.24)' },
   Applied: { bg: 'rgba(147, 197, 253, 0.16)', text: '#DBEAFE', border: 'rgba(147, 197, 253, 0.34)' },
   Screening: { bg: 'rgba(251, 191, 36, 0.18)', text: '#FDE68A', border: 'rgba(251, 191, 36, 0.36)' },
-  Interview: { bg: 'rgba(255, 107, 91, 0.22)', text: '#FFD4CF', border: 'rgba(255, 107, 91, 0.48)' },
+  Interview: { bg: 'rgba(255, 107, 91, 0.22)', text: '#FFD8D3', border: 'rgba(255, 107, 91, 0.48)' },
   Offer: { bg: 'rgba(74, 222, 128, 0.18)', text: '#DCFCE7', border: 'rgba(74, 222, 128, 0.38)' },
-  Rejected: { bg: 'rgba(148, 163, 184, 0.14)', text: '#CBD5E1', border: 'rgba(148, 163, 184, 0.24)' },
+  Rejected: { bg: 'rgba(148, 163, 184, 0.16)', text: '#E2E8F0', border: 'rgba(148, 163, 184, 0.28)' },
 };
 
 export const PRIORITY_COLORS = {
-  Low: { bg: 'rgba(244, 237, 224, 0.1)', text: '#D8CEBC' },
-  Medium: { bg: 'rgba(251, 191, 36, 0.18)', text: '#FDE68A' },
-  High: { bg: '#FF6B5B', text: '#FFFFFF' },
+  Low: { bg: 'rgba(244, 237, 224, 0.12)', text: '#E6DDD0' },
+  Medium: { bg: 'rgba(251, 191, 36, 0.2)', text: '#FEF08A' },
+  High: { bg: '#FF6B5B', text: '#0B1324' },
 };

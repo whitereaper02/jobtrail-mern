@@ -36,21 +36,13 @@ export function ApplicationCard({
   return (
     <article className="app-card">
       <div className="card-top">
-        <div>
+        <div className="card-heading">
           <div className="card-company">{application.company}</div>
           <h3 className="card-role">
             <button
               type="button"
+              className="card-role-btn"
               onClick={() => onSelect(application)}
-              style={{
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                textAlign: 'left',
-                font: 'inherit',
-                color: 'inherit',
-                cursor: 'pointer',
-              }}
             >
               {application.role}
             </button>
@@ -82,14 +74,18 @@ export function ApplicationCard({
           </span>
 
           <span className="card-meta-item">
-            <MapPin size={13} />
-            {application.location || application.workMode} ({application.workMode})
+            <MapPin size={13} aria-hidden="true" />
+            <span>
+              {application.location || application.workMode} ({application.workMode})
+            </span>
           </span>
 
           {followUpLabel && (
             <span className={`card-meta-item ${overdue ? 'overdue-tag' : ''}`}>
-              <Calendar size={13} />
-              {overdue ? `Overdue (${followUpLabel})` : `Follow-up ${followUpLabel}`}
+              <Calendar size={13} aria-hidden="true" />
+              <span>
+                {overdue ? `Overdue (${followUpLabel})` : `Follow-up ${followUpLabel}`}
+              </span>
             </span>
           )}
         </div>
@@ -98,8 +94,10 @@ export function ApplicationCard({
       {compact && followUpLabel && (
         <div className="card-meta">
           <span className={`card-meta-item ${overdue ? 'overdue-tag' : ''}`}>
-            <Calendar size={13} />
-            {overdue ? `Overdue (${followUpLabel})` : `Follow-up ${followUpLabel}`}
+            <Calendar size={13} aria-hidden="true" />
+            <span>
+              {overdue ? `Overdue (${followUpLabel})` : `Follow-up ${followUpLabel}`}
+            </span>
           </span>
         </div>
       )}
@@ -121,32 +119,33 @@ export function ApplicationCard({
         <div className="icon-actions">
           {application.jobUrl && (
             <a
-              className="btn btn-sm"
+              className="btn btn-sm btn-icon"
               href={application.jobUrl}
               target="_blank"
               rel="noreferrer"
+              aria-label={`Open job posting for ${application.company}`}
               title="Open job posting"
             >
-              <ExternalLink size={14} />
+              <ExternalLink size={14} aria-hidden="true" />
             </a>
           )}
           <button
             type="button"
-            className="btn btn-sm"
+            className="btn btn-sm btn-icon"
             onClick={() => onEdit(application)}
             aria-label={`Edit ${application.company}`}
             title="Edit application"
           >
-            <Pencil size={14} />
+            <Pencil size={14} aria-hidden="true" />
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-danger"
+            className="btn btn-sm btn-icon btn-danger"
             onClick={() => onDelete(application)}
             aria-label={`Delete ${application.company}`}
             title="Delete application"
           >
-            <Trash2 size={14} />
+            <Trash2 size={14} aria-hidden="true" />
           </button>
         </div>
       </div>

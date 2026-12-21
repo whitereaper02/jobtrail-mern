@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ExternalLink, Plus, X } from 'lucide-react';
 import { STATUS_COLORS, TIMELINE_TYPES } from '../constants/applicationOptions';
 
@@ -21,6 +21,20 @@ export function ApplicationDetailDrawer({
   const [summary, setSummary] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!application) return;
+    setError('');
+    setSummary('');
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [application, onClose]);
 
   if (!application) return null;
 
@@ -49,15 +63,28 @@ export function ApplicationDetailDrawer({
   };
 
   return (
-    <div className="drawer-backdrop" role="dialog" aria-modal="true" aria-label="Application details">
+    <div
+      className="drawer-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Application details"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="drawer">
         <div className="modal-header">
           <div>
             <div className="card-company">{application.company}</div>
             <h2>{application.role}</h2>
           </div>
-          <button type="button" className="btn btn-sm" onClick={onClose} aria-label="Close details">
-            <X size={16} />
+          <button
+            type="button"
+            className="btn btn-sm btn-icon"
+            onClick={onClose}
+            aria-label="Close details"
+          >
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
@@ -72,10 +99,10 @@ export function ApplicationDetailDrawer({
           >
             {application.status}
           </span>
-          <span className="badge" style={{ background: 'rgba(244, 237, 224, 0.12)', color: '#F4EDE0' }}>
+          <span className="badge badge-neutral">
             {application.priority} Priority
           </span>
-          <span className="badge" style={{ background: 'rgba(244, 237, 224, 0.12)', color: '#F4EDE0' }}>
+          <span className="badge badge-neutral">
             {application.workMode}
           </span>
         </div>
@@ -103,14 +130,12 @@ export function ApplicationDetailDrawer({
 
         {application.notes && (
           <div style={{ marginBottom: 16 }}>
-            <strong style={{ fontSize: '0.85rem', color: '#F4EDE0' }}>Notes</strong>
-            <p style={{ margin: '4px 0 0', fontSize: '0.88rem', color: 'rgba(244, 237, 224, 0.82)' }}>
-              {application.notes}
-            </p>
+            <strong className="drawer-section-label">Notes</strong>
+            <p className="drawer-notes">{application.notes}</p>
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+        <div className="drawer-actions">
           <button type="button" className="btn btn-sm" onClick={() => onEdit(application)}>
             Edit Application
           </button>
@@ -121,20 +146,20 @@ export function ApplicationDetailDrawer({
               target="_blank"
               rel="noreferrer"
             >
-              <ExternalLink size={14} /> Open Posting
+              <ExternalLink size={14} aria-hidden="true" />
+              <span>Open Posting</span>
             </a>
           )}
         </div>
 
-        <hr style={{ border: 'none', borderTop: '1px solid rgba(244, 237, 224, 0.14)', margin: '16px 0' }} />
+        <hr className="drawer-divider" />
 
-        <h3 style={{ margin: '0 0 10px', fontSize: '0.96rem' }}>Activity Timeline</h3>
+        <h3 className="drawer-timeline-heading">Activity Timeline</h3>
 
-        <form onSubmit={handleAddEvent} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ display: 'flex', gap: 8 }}>
+        <form onSubmit={handleAddEvent} className="timeline-form">
+          <div className="timeline-form-row">
             <select
-              className="select"
-              style={{ width: 140 }}
+              className="select timeline-type-select"
               aria-label="Timeline event type"
               value={entryType}
               onChange={(e) => setEntryType(e.target.value)}
@@ -147,15 +172,21 @@ export function ApplicationDetailDrawer({
             </select>
             <input
               className="input"
-              placeholder="Add interview or follow-up note..."
+              aria-label="Timeline event summary"
+              placeholder="Add follow-up note…"
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
             />
             <button type="submit" className="btn btn-primary btn-sm" disabled={submitting}>
-              <Plus size={14} /> Log
+              <Plus size={14} aria-hidden="true" />
+              <span>{submitting ? 'Adding…' : 'Log'}</span>
             </button>
           </div>
-          {error && <span className="field-error">{error}</span>}
+          {error && (
+            <span className="field-error" role="alert">
+              {error}
+            </span>
+          )}
         </form>
 
         <ul className="timeline-list">

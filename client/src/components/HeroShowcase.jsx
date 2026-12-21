@@ -1,7 +1,7 @@
 import { ArrowUpRight, RefreshCw, Sparkles } from 'lucide-react';
 
 function formatMonthDay(value) {
-  if (!value) return 'TBD';
+  if (!value) return 'No date';
   return new Date(value).toLocaleDateString(undefined, {
     month: 'short',
     day: 'numeric',
@@ -29,6 +29,7 @@ export function HeroShowcase({
   filters,
   viewMode,
   loading,
+  hasLoadedOnce,
   onRefresh,
   onOpenCreate,
   onViewModeChange,
@@ -37,9 +38,11 @@ export function HeroShowcase({
 }) {
   const spotlight = getSpotlightApplications(applications);
   const overdueCount = stats?.overdueFollowUps ?? 0;
+  const isPipelineView =
+    viewMode === 'grid' && !filters.overdue && filters.status === 'All';
 
   return (
-    <section className="hero-panel" aria-label="JobTrail Workspace Header">
+    <section className="hero-panel" aria-label="JobTrail workspace header">
       <div className="hero-fluting" aria-hidden="true" />
       <div className="hero-glow" aria-hidden="true" />
 
@@ -59,14 +62,11 @@ export function HeroShowcase({
             <span className="hero-brand-name">JobTrail</span>
           </div>
 
-          <nav className="nav-pill" aria-label="Workspace views">
+          <nav className="nav-pill" aria-label="Filter and view mode controls">
             <button
               type="button"
-              className={`nav-pill-item ${
-                viewMode === 'grid' && !filters.overdue && filters.status === 'All'
-                  ? 'active'
-                  : ''
-              }`}
+              aria-pressed={isPipelineView}
+              className={`nav-pill-item ${isPipelineView ? 'active' : ''}`}
               onClick={() => {
                 onViewModeChange('grid');
                 onFilterChange('overdue', false);
@@ -78,6 +78,7 @@ export function HeroShowcase({
             </button>
             <button
               type="button"
+              aria-pressed={viewMode === 'board'}
               className={`nav-pill-item ${viewMode === 'board' ? 'active' : ''}`}
               onClick={() => onViewModeChange('board')}
             >
@@ -86,6 +87,7 @@ export function HeroShowcase({
             </button>
             <button
               type="button"
+              aria-pressed={filters.overdue}
               className={`nav-pill-item ${filters.overdue ? 'active' : ''}`}
               onClick={() => onFilterChange('overdue', !filters.overdue)}
             >
@@ -94,6 +96,7 @@ export function HeroShowcase({
             </button>
             <button
               type="button"
+              aria-pressed={filters.status === 'Interview'}
               className={`nav-pill-item ${filters.status === 'Interview' ? 'active' : ''}`}
               onClick={() =>
                 onFilterChange(
@@ -110,13 +113,13 @@ export function HeroShowcase({
           <div className="hero-top-actions">
             <button
               type="button"
-              className="circle-cream-btn"
+              className={`circle-cream-btn ${loading ? 'is-loading' : ''}`}
               onClick={onRefresh}
               disabled={loading}
-              aria-label="Refresh applications"
+              aria-label={loading ? 'Refreshing applications' : 'Refresh applications'}
               title="Refresh"
             >
-              <RefreshCw size={16} />
+              <RefreshCw size={16} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -145,7 +148,8 @@ export function HeroShowcase({
                 className="btn-coral-pill"
                 onClick={onOpenCreate}
               >
-                Add Application <ArrowUpRight size={16} />
+                <span>Add Application</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -154,20 +158,25 @@ export function HeroShowcase({
                   onViewModeChange(viewMode === 'grid' ? 'board' : 'grid')
                 }
               >
-                {viewMode === 'grid' ? 'See Kanban board' : 'See grid view'}{' '}
-                <ArrowUpRight size={15} />
+                <span>{viewMode === 'grid' ? 'See Kanban board' : 'See grid view'}</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <aside className="spotlight-card" aria-label="Upcoming Pipeline Highlights">
+          <aside className="spotlight-card" aria-label="Upcoming pipeline highlights">
             <div className="spotlight-handle" aria-hidden="true" />
             <div className="spotlight-caption">
-              <Sparkles size={13} />
-              <span>Active Pipeline • Next Check-ins</span>
+              <Sparkles size={13} aria-hidden="true" />
+              <span>Active Pipeline · Next Check-ins</span>
             </div>
 
-            {spotlight.length === 0 ? (
+            {!hasLoadedOnce && loading ? (
+              <div className="spotlight-rows" aria-busy="true" aria-label="Loading highlights">
+                <div className="skeleton-spotlight-row shimmer" />
+                <div className="skeleton-spotlight-row shimmer" />
+              </div>
+            ) : spotlight.length === 0 ? (
               <div className="spotlight-empty">
                 Add your first application to preview upcoming follow-ups here.
               </div>
@@ -179,6 +188,7 @@ export function HeroShowcase({
                     className="spotlight-item"
                     role="button"
                     tabIndex={0}
+                    aria-label={`View ${item.company} (${item.status}) details`}
                     onClick={() => onSelectApplication(item)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
@@ -214,11 +224,13 @@ export function HeroShowcase({
             <button
               type="button"
               className="spotlight-footer-pill"
+              aria-live="polite"
+              aria-pressed={filters.overdue}
               onClick={() => onFilterChange('overdue', !filters.overdue)}
             >
               {overdueCount > 0
                 ? `${overdueCount} overdue follow-up${overdueCount > 1 ? 's' : ''} ready`
-                : `${stats?.activePipeline ?? 0} active applications in progress`}
+                : `${stats?.activePipeline ?? 0} active application${(stats?.activePipeline ?? 0) === 1 ? '' : 's'} in progress`}
             </button>
           </aside>
         </div>
