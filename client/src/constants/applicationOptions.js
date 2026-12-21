@@ -35,7 +35,7 @@ export const STATUS_COLORS = {
   Screening: { bg: 'rgba(251, 191, 36, 0.18)', text: '#FDE68A', border: 'rgba(251, 191, 36, 0.36)' },
   Interview: { bg: 'rgba(255, 107, 91, 0.22)', text: '#FFD8D3', border: 'rgba(255, 107, 91, 0.48)' },
   Offer: { bg: 'rgba(74, 222, 128, 0.18)', text: '#DCFCE7', border: 'rgba(74, 222, 128, 0.38)' },
-  Rejected: { bg: 'rgba(148, 163, 184, 0.16)', text: '#E2E8F0', border: 'rgba(148, 163, 184, 0.28)' },
+  Rejected: { bg: 'rgba(214, 204, 188, 0.14)', text: '#DFD6C7', border: 'rgba(214, 204, 188, 0.28)' },
 };
 
 export const PRIORITY_COLORS = {
